@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Readme</title>
+<meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Readme">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e9edf1;
+  --surface: #f7f9fb;
+  --ink: #18222e;
+  --muted: #5a6776;
+  --line: #cfd7df;
+  --accent: #27468f;
+  --accent-ink: #ffffff;
+  --mark: #f3e35a;
+  --mark-soft: #faf3b4;
+  --danger: #a3302a;
+  --star: #c98a12;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c;
+    --surface: #19212a;
+    --ink: #e5eaef;
+    --muted: #93a0ae;
+    --line: #2c3743;
+    --accent: #8fa9ec;
+    --accent-ink: #0f1520;
+    --mark: #cdbd33;
+    --mark-soft: #3a3618;
+    --danger: #e0817b;
+    --star: #e6b24a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --ink: #e5eaef; --muted: #93a0ae;
+  --line: #2c3743; --accent: #8fa9ec; --accent-ink: #0f1520; --mark: #cdbd33;
+  --mark-soft: #3a3618; --danger: #e0817b; --star: #e6b24a; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+
+h1 {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+.sub { color: var(--muted); margin: 0 0 28px; }
+.sub b { color: var(--ink); font-weight: 600; }
+
+/* The paste bar: the heart of the app */
+.add {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+}
+.add-row { display: flex; gap: 8px; }
+.add input, .add textarea {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 0; outline: none; width: 100%;
+}
+#url {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.35rem;
+  padding: 10px 12px;
+}
+#url::placeholder { color: var(--muted); }
+.btn {
+  font: 600 0.95rem/1 "Figtree", system-ui, sans-serif;
+  border: 0; border-radius: 10px; cursor: pointer;
+  padding: 0 18px; min-height: 44px;
+  background: var(--accent); color: var(--accent-ink);
+  white-space: nowrap;
+}
+.btn:disabled { opacity: .45; cursor: default; }
+.more {
+  display: grid; gap: 6px; padding: 4px 12px 8px;
+  border-top: 1px solid var(--line); margin-top: 8px;
+}
+.more[hidden] { display: none; }
+.more label { font-size: .8rem; color: var(--muted); display: block; margin-top: 6px; }
+.more input, .more textarea {
+  border-bottom: 1px solid var(--line); padding: 6px 0;
+}
+.more textarea { resize: vertical; min-height: 44px; }
+
+/* Filters */
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  margin: 34px 0 10px;
+}
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab {
+  font: 500 .95rem/1 "Figtree", system-ui, sans-serif;
+  background: none; border: 0; color: var(--muted);
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.tab[aria-pressed="true"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 -2px 0 var(--accent); }
+.tab .n { font-variant-numeric: tabular-nums; opacity: .7; margin-left: 4px; }
+#search {
+  flex: 1 1 180px; font: inherit; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 6px 2px; outline: none;
+}
+#search:focus { border-bottom-color: var(--accent); }
+.tagline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tagline:empty { display: none; }
+.chip {
+  font: 500 .8rem/1 "Figtree", system-ui, sans-serif;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  padding: 6px 10px; border-radius: 999px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* List */
+ul.list { list-style: none; margin: 0; padding: 0; }
+.item {
+  position: relative;
+  padding: 18px 0 18px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.item::before {
+  content: ""; position: absolute; left: 0; top: 20px; bottom: 20px;
+  width: 5px; border-radius: 3px; background: var(--mark);
+}
+.item.read::before { background: transparent; }
+.item.read .title { color: var(--muted); }
+.meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.title {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.3rem; line-height: 1.25; font-weight: 500;
+  margin: 4px 0 2px; overflow-wrap: anywhere;
+}
+.title a { color: inherit; text-decoration: none; }
+.title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.note { margin: 6px 0 0; color: var(--ink); max-width: 62ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tags span { font-size: .78rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
+.actions { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 10px; margin-left: -8px; }
+.act {
+  font: 500 .85rem/1 "Figtree", system-ui, sans-serif;
+  background: none; border: 0; color: var(--muted);
+  padding: 8px; border-radius: 6px; cursor: pointer; min-height: 36px;
+}
+.act:hover { color: var(--ink); background: var(--surface); }
+.act.fav[aria-pressed="true"] { color: var(--star); }
+.act.del:hover { color: var(--danger); }
+
+.empty { padding: 48px 0; color: var(--muted); max-width: 46ch; }
+.empty strong { display: block; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.4rem; color: var(--ink); margin-bottom: 4px; }
+.status { font-size: .8rem; color: var(--muted); margin-top: 40px; }
+.backup { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0 -8px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(120%); opacity: 0;
+  background: var(--ink); color: var(--bg);
+  padding: 10px 12px 10px 16px; border-radius: 10px;
+  display: flex; align-items: center; gap: 12px; font-size: .92rem;
+  transition: transform .2s ease, opacity .2s ease; z-index: 20;
+}
+.toast.show { transform: translateX(-50%); opacity: 1; }
+.toast button { font: 600 .9rem/1 "Figtree", system-ui, sans-serif; background: none; border: 0; color: var(--mark); cursor: pointer; padding: 6px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+@media (max-width: 520px) {
+  .wrap { padding-top: 28px; }
+  #url { font-size: 1.15rem; }
+  .add-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Readme</h1>
+  <p class="sub" id="sub">Incolla un link per salvarlo.</p>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <div class="add-row">
+      <input id="url" type="text" inputmode="url" placeholder="Incolla un link…" aria-label="Link dell’articolo">
+      <button class="btn" id="saveBtn" type="submit" disabled>Salva</button>
+    </div>
+    <div class="more" id="more" hidden>
+      <div>
+        <label for="title">Titolo</label>
+        <input id="title" type="text" placeholder="Lo ricavo dal link se lo lasci vuoto">
+      </div>
+      <div>
+        <label for="note">Nota</label>
+        <textarea id="note" rows="2" placeholder="Perché vuoi leggerlo?"></textarea>
+      </div>
+      <div>
+        <label for="tags">Etichette</label>
+        <input id="tags" type="text" placeholder="es. lavoro, cucina, design">
+      </div>
+    </div>
+  </form>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Filtra">
+      <button class="tab" data-f="unread" aria-pressed="true">Da leggere<span class="n" id="n-unread"></span></button>
+      <button class="tab" data-f="fav" aria-pressed="false">Preferiti<span class="n" id="n-fav"></span></button>
+      <button class="tab" data-f="read" aria-pressed="false">Letti<span class="n" id="n-read"></span></button>
+      <button class="tab" data-f="all" aria-pressed="false">Tutti<span class="n" id="n-all"></span></button>
+    </div>
+    <input id="search" type="search" placeholder="Cerca" aria-label="Cerca tra i salvati">
+  </div>
+  <div class="tagline" id="tagline"></div>
+
+  <ul class="list" id="list"></ul>
+  <p class="status" id="status">La lista è salvata in questo browser. Fai un backup ogni tanto per non perderla.</p>
+  <div class="backup">
+    <button class="act" id="exportBtn" type="button">Esporta backup</button>
+    <button class="act" id="importBtn" type="button">Importa backup</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button">Annulla</button></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LS_KEY = "da-leggere:v1";
+
+  let items = [];
+  let filter = "unread";
+  let tagFilter = null;
+  let query = "";
+
+  /* ---------- storage (this browser only) ---------- */
+  function readLS() { try { const v = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } }
+  function writeLS(arr) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); return true; }
+    catch { toast("Spazio del browser esaurito: la modifica non è stata salvata."); return false; }
+  }
+  const store = {
+    async put(item) { const arr = readLS().filter(i => i.id !== item.id); arr.push(item); if (writeLS(arr)) items = arr; render(); },
+    async patch(id, p) { const arr = readLS().map(i => i.id === id ? { ...i, ...p } : i); if (writeLS(arr)) items = arr; render(); },
+    async remove(id) { const arr = readLS().filter(i => i.id !== id); if (writeLS(arr)) items = arr; render(); }
+  };
+  items = readLS();
+  // keep several open tabs in sync
+  window.addEventListener("storage", (e) => { if (e.key === LS_KEY) { items = readLS(); render(); } });
+  // ask the browser not to clear this data under storage pressure
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  function setStatus(t) { $("status").textContent = t; }
+
+  /* ---------- helpers ---------- */
+  function normalizeUrl(raw) {
+    let s = raw.trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+    try { const u = new URL(s); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".")) return null; return u.href; }
+    catch { return null; }
+  }
+  function domainOf(href) { try { return new URL(href).hostname.replace(/^www\./, ""); } catch { return ""; } }
+  function titleFromUrl(href) {
+    try {
+      const u = new URL(href);
+      const parts = u.pathname.split("/").filter(Boolean);
+      let seg = parts.reverse().find(p => /[a-z]{3,}/i.test(p) && !/^(index|amp)(\.\w+)?$/i.test(p));
+      if (!seg) return domainOf(href);
+      seg = decodeURIComponent(seg).replace(/\.(html?|php|aspx?)$/i, "").replace(/[-_+]+/g, " ").replace(/\s+\d{4,}$/, "").trim();
+      return seg ? seg.charAt(0).toUpperCase() + seg.slice(1) : domainOf(href);
+    } catch { return href; }
+  }
+  function parseTags(s) {
+    return [...new Set(s.split(/[,#]/).map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
+  }
+  function fmtDate(ts) {
+    const d = new Date(ts), now = new Date();
+    const days = Math.floor((now - d) / 86400000);
+    if (days < 1 && d.getDate() === now.getDate()) return "oggi";
+    if (days < 2) return "ieri";
+    if (days < 7) return days + " giorni fa";
+    return d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- render ---------- */
+  function render() {
+    const unread = items.filter(i => !i.read);
+    const counts = { unread: unread.length, fav: items.filter(i => i.fav).length, read: items.length - unread.length, all: items.length };
+    for (const k in counts) $("n-" + k).textContent = counts[k] || "";
+    $("sub").textContent = "";
+    if (items.length) {
+      const b = el("b", null, counts.unread === 1 ? "1 articolo" : counts.unread + " articoli");
+      $("sub").append(b, document.createTextNode(counts.unread === 1 ? " ti aspetta." : " ti aspettano."));
+    } else {
+      $("sub").textContent = "Incolla un link per salvarlo.";
+    }
+
+    // tags
+    const allTags = [...new Set(items.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "it"));
+    if (tagFilter && !allTags.includes(tagFilter)) tagFilter = null;
+    const tl = $("tagline"); tl.textContent = "";
+    allTags.forEach(t => {
+      const c = el("button", "chip", "#" + t);
+      c.type = "button";
+      c.setAttribute("aria-pressed", String(tagFilter === t));
+      c.onclick = () => { tagFilter = tagFilter === t ? null : t; render(); };
+      tl.append(c);
+    });
+
+    let view = items.slice();
+    if (filter === "unread") view = view.filter(i => !i.read);
+    if (filter === "read") view = view.filter(i => i.read);
+    if (filter === "fav") view = view.filter(i => i.fav);
+    if (tagFilter) view = view.filter(i => (i.tags || []).includes(tagFilter));
+    if (query) {
+      const q = query.toLowerCase();
+      view = view.filter(i => [i.title, i.note, i.url, ...(i.tags || [])].join(" ").toLowerCase().includes(q));
+    }
+    view.sort((a, b) => filter === "read" ? (b.readAt || 0) - (a.readAt || 0) : (b.added || 0) - (a.added || 0));
+
+    const list = $("list"); list.textContent = "";
+    if (!view.length) {
+      const li = el("li", "empty");
+      const msgs = {
+        unread: items.length ? ["Hai letto tutto.", "Quando trovi qualcosa di interessante, incollalo qui sopra."] : ["Ancora niente qui.", "Incolla il link di un articolo che vuoi leggere più tardi."],
+        fav: ["Nessun preferito.", "Tocca la stella su un articolo per ritrovarlo qui."],
+        read: ["Nessun articolo letto.", "Segna un articolo come letto e comparirà qui."],
+        all: ["Ancora niente qui.", "Incolla il link di un articolo che vuoi leggere più tardi."]
+      };
+      let [h, p] = msgs[filter];
+      if (query || tagFilter) { h = "Nessun risultato."; p = "Prova un’altra ricerca o togli il filtro per etichetta."; }
+      li.append(el("strong", null, h), document.createTextNode(p));
+      list.append(li);
+      return;
+    }
+
+    view.forEach(i => list.append(renderItem(i)));
+  }
+
+  function renderItem(i) {
+    const li = el("li", "item" + (i.read ? " read" : ""));
+    const meta = el("div", "meta");
+    meta.append(el("span", null, domainOf(i.url)), el("span", null, "salvato " + fmtDate(i.added)));
+    const h = el("h2", "title");
+    if (/^https:\/\//i.test(i.url)) {
+      const a = el("a", null, i.title || i.url);
+      a.href = i.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      h.append(a);
+    } else {
+      h.textContent = i.title || i.url;
+    }
+    li.append(meta, h);
+    if (i.note) li.append(el("p", "note", i.note));
+    if (i.tags && i.tags.length) {
+      const t = el("div", "tags");
+      i.tags.forEach(tag => t.append(el("span", null, "#" + tag)));
+      li.append(t);
+    }
+    const actions = el("div", "actions");
+    if (/^https:\/\//i.test(i.url)) {
+      const open = el("button", "act", "Apri");
+      open.type = "button";
+      open.onclick = () => window.open(i.url, "_blank", "noopener");
+      actions.append(open);
+    }
+    const toggle = el("button", "act", i.read ? "Segna da leggere" : "Segna come letto");
+    toggle.type = "button";
+    toggle.onclick = () => {
+      const p = i.read ? { read: false, readAt: null } : { read: true, readAt: Date.now() };
+      store.patch(i.id, p).catch(failed);
+      if (!i.read) toast("Segnato come letto", () => store.patch(i.id, { read: false, readAt: null }).catch(failed));
+    };
+    const fav = el("button", "act fav", i.fav ? "★ Preferito" : "☆ Preferito");
+    fav.type = "button";
+    fav.setAttribute("aria-pressed", String(!!i.fav));
+    fav.onclick = () => store.patch(i.id, { fav: !i.fav }).catch(failed);
+    const del = el("button", "act del", "Elimina");
+    del.type = "button";
+    del.onclick = () => {
+      const copy = { ...i };
+      store.remove(i.id).catch(failed);
+      toast("Articolo eliminato", () => store.put(copy).catch(failed));
+    };
+    actions.append(toggle, fav, del);
+    li.append(actions);
+    return li;
+  }
+
+  function failed() { toast("Modifica non salvata. Controlla la connessione e riprova."); }
+
+  let toastTimer = null, undoFn = null;
+  function toast(msg, undo) {
+    $("toastMsg").textContent = msg;
+    undoFn = undo || null;
+    $("toastUndo").hidden = !undo;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("toast").classList.remove("show"); undoFn = null; }, 5000);
+  }
+  $("toastUndo").onclick = () => { if (undoFn) undoFn(); undoFn = null; $("toast").classList.remove("show"); };
+
+  /* ---------- add form ---------- */
+  const urlIn = $("url");
+  urlIn.addEventListener("input", () => {
+    const ok = !!normalizeUrl(urlIn.value);
+    $("saveBtn").disabled = !ok;
+    $("more").hidden = !urlIn.value.trim();
+    if (ok && !$("title").value) $("title").placeholder = titleFromUrl(normalizeUrl(urlIn.value));
+  });
+  $("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = normalizeUrl(urlIn.value);
+    if (!url) return;
+    const dup = items.find(i => i.url === url);
+    if (dup) { toast("Questo link è già nella lista."); return; }
+    const item = {
+      id: uid(),
+      url,
+      title: $("title").value.trim() || titleFromUrl(url),
+      note: $("note").value.trim(),
+      tags: parseTags($("tags").value),
+      read: false, readAt: null, fav: false,
+      added: Date.now()
+    };
+    $("saveBtn").disabled = true;
+    try {
+      await store.put(item);
+      $("addForm").reset();
+      $("more").hidden = true;
+      $("title").placeholder = "Lo ricavo dal link se lo lasci vuoto";
+      if (filter === "read") setFilter("unread");
+      toast("Salvato");
+    } catch { failed(); $("saveBtn").disabled = false; }
+  });
+
+  /* ---------- filters ---------- */
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+    render();
+  }
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => setFilter(b.dataset.f));
+  let qTimer;
+  $("search").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = e.target.value.trim(); render(); }, 120); });
+
+  /* ---------- backup ---------- */
+  $("exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: "readme", version: 1, exported: new Date().toISOString(), items }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "readme-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("importBtn").onclick = () => $("importFile").click();
+  $("importFile").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const incoming = (Array.isArray(data) ? data : data.items || []).filter(i => i && typeof i.url === "string" && normalizeUrl(i.url));
+      const known = new Set(readLS().map(i => i.url));
+      const fresh = incoming.filter(i => !known.has(i.url)).map(i => ({
+        id: typeof i.id === "string" ? i.id : uid(),
+        url: normalizeUrl(i.url),
+        title: String(i.title || titleFromUrl(i.url)).slice(0, 500),
+        note: String(i.note || "").slice(0, 5000),
+        tags: Array.isArray(i.tags) ? i.tags.map(String).slice(0, 8) : [],
+        read: !!i.read, readAt: i.readAt || null, fav: !!i.fav,
+        added: Number(i.added) || Date.now()
+      }));
+      const arr = readLS().concat(fresh);
+      if (writeLS(arr)) { items = arr; render(); }
+      toast(fresh.length ? (fresh.length === 1 ? "Importato 1 articolo" : "Importati " + fresh.length + " articoli") : "Nessun articolo nuovo nel backup");
+    } catch { toast("Questo file non è un backup di Readme."); }
+  };
+
+  /* ---------- links shared from other apps (Android) ---------- */
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const blob = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ");
+    const m = blob.match(/https?:\/\/\S+/i);
+    if (!m) return;
+    urlIn.value = m[0];
+    if (q.get("title") && !/^https?:/i.test(q.get("title"))) $("title").value = q.get("title");
+    urlIn.dispatchEvent(new Event("input"));
+    history.replaceState(null, "", location.pathname);
+    urlIn.focus();
+  })();
+
+  /* ---------- offline ---------- */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
