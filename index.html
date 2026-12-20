@@ -89,12 +89,45 @@ h1 {
   font: inherit; color: var(--ink); background: transparent;
   border: 0; outline: none; width: 100%;
 }
-#url {
+.add[hidden] { display: none; }
+#url, #bq {
   font-family: "Newsreader", Georgia, serif;
   font-size: 1.35rem;
   padding: 10px 12px;
 }
-#url::placeholder { color: var(--muted); }
+#url::placeholder, #bq::placeholder { color: var(--muted); }
+
+/* Articoli / Libri switch */
+.sections {
+  display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.sections button {
+  font: 600 .95rem/1 "Figtree", system-ui, sans-serif; border: 0; background: none;
+  color: var(--muted); padding: 0 18px; min-height: 40px; border-radius: 8px; cursor: pointer;
+}
+.sections button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Book suggestions */
+.suggest { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); }
+.suggest[hidden] { display: none; }
+.suggest button {
+  display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+  background: none; border: 0; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  color: var(--ink); font: inherit;
+}
+.suggest button:hover, .suggest button:focus-visible { background: var(--bg); }
+.s-t { display: block; font-family: "Newsreader", Georgia, serif; font-size: 1.08rem; line-height: 1.2; }
+.s-a { display: block; font-size: .82rem; color: var(--muted); }
+.hint { padding: 8px 10px; font-size: .88rem; color: var(--muted); }
+.cover {
+  width: 36px; height: 54px; flex: none; object-fit: cover; border-radius: 3px;
+  background: var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.cover.ph {
+  display: grid; place-items: center; font-family: "Newsreader", Georgia, serif;
+  font-size: 1.2rem; color: var(--muted); box-shadow: none;
+}
 .btn {
   font: 600 0.95rem/1 "Figtree", system-ui, sans-serif;
   border: 0; border-radius: 10px; cursor: pointer;
@@ -154,6 +187,11 @@ ul.list { list-style: none; margin: 0; padding: 0; }
   width: 5px; border-radius: 3px; background: var(--mark);
 }
 .item.read::before { background: transparent; }
+.item.reading::before { background: var(--accent); }
+.item.book { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; }
+.item.book .cover { width: 56px; height: 84px; margin-top: 4px; }
+.item.book .cover.ph { font-size: 1.6rem; }
+.badge { color: var(--accent); font-weight: 600; }
 .item.read .title { color: var(--muted); }
 .meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .title {
@@ -196,7 +234,9 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 @media (max-width: 520px) {
   .wrap { padding-top: 28px; }
-  #url { font-size: 1.15rem; }
+  #url, #bq { font-size: 1.15rem; }
+  .item.book { grid-template-columns: 44px 1fr; gap: 12px; }
+  .item.book .cover { width: 44px; height: 66px; }
   .add-row { flex-direction: column; }
 }
 </style>
@@ -205,6 +245,11 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 <main class="wrap">
   <h1>Readme</h1>
   <p class="sub" id="sub">Incolla un link per salvarlo.</p>
+
+  <div class="sections" role="group" aria-label="Cosa vuoi vedere">
+    <button type="button" data-s="articles" aria-pressed="true">Articoli</button>
+    <button type="button" data-s="books" aria-pressed="false">Libri</button>
+  </div>
 
   <form class="add" id="addForm" autocomplete="off">
     <div class="add-row">
@@ -227,9 +272,32 @@ ul.list { list-style: none; margin: 0; padding: 0; }
     </div>
   </form>
 
+  <form class="add" id="bookForm" autocomplete="off" hidden>
+    <div class="add-row">
+      <input id="bq" type="text" placeholder="Titolo o autore del libro…" aria-label="Titolo del libro" aria-controls="suggest" aria-autocomplete="list">
+      <button class="btn" id="bookSave" type="submit" disabled>Salva</button>
+    </div>
+    <ul class="suggest" id="suggest" hidden></ul>
+    <div class="more" id="bookMore" hidden>
+      <div>
+        <label for="bAuthor">Autore</label>
+        <input id="bAuthor" type="text">
+      </div>
+      <div>
+        <label for="bNote">Nota</label>
+        <textarea id="bNote" rows="2" placeholder="Chi te l’ha consigliato? Perché vuoi leggerlo?"></textarea>
+      </div>
+      <div>
+        <label for="bTags">Etichette</label>
+        <input id="bTags" type="text" placeholder="es. romanzi, saggi, da regalare">
+      </div>
+    </div>
+  </form>
+
   <div class="bar">
     <div class="tabs" role="group" aria-label="Filtra">
       <button class="tab" data-f="unread" aria-pressed="true">Da leggere<span class="n" id="n-unread"></span></button>
+      <button class="tab" data-f="reading" aria-pressed="false" hidden>In lettura<span class="n" id="n-reading"></span></button>
       <button class="tab" data-f="fav" aria-pressed="false">Preferiti<span class="n" id="n-fav"></span></button>
       <button class="tab" data-f="read" aria-pressed="false">Letti<span class="n" id="n-read"></span></button>
       <button class="tab" data-f="all" aria-pressed="false">Tutti<span class="n" id="n-all"></span></button>
@@ -258,6 +326,11 @@ ul.list { list-style: none; margin: 0; padding: 0; }
   let filter = "unread";
   let tagFilter = null;
   let query = "";
+  let section = "articles";
+  try { if (localStorage.getItem("readme:section") === "books") section = "books"; } catch {}
+  const isBook = (i) => i.kind === "book";
+  const inSection = (i) => section === "books" ? isBook(i) : !isBook(i);
+  const coverUrl = (id, size) => "https://covers.openlibrary.org/b/id/" + id + "-" + size + ".jpg";
 
   /* ---------- storage (this browser only) ---------- */
   function readLS() { try { const v = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } }
@@ -313,19 +386,33 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 
   /* ---------- render ---------- */
   function render() {
-    const unread = items.filter(i => !i.read);
-    const counts = { unread: unread.length, fav: items.filter(i => i.fav).length, read: items.length - unread.length, all: items.length };
+    const books = section === "books";
+    const pool = items.filter(inSection);
+    const waiting = pool.filter(i => !i.read && !i.reading);
+    const counts = {
+      unread: waiting.length,
+      reading: pool.filter(i => i.reading && !i.read).length,
+      fav: pool.filter(i => i.fav).length,
+      read: pool.filter(i => i.read).length,
+      all: pool.length
+    };
+    if (!books && filter === "reading") filter = "unread";
     for (const k in counts) $("n-" + k).textContent = counts[k] || "";
-    $("sub").textContent = "";
-    if (items.length) {
-      const b = el("b", null, counts.unread === 1 ? "1 articolo" : counts.unread + " articoli");
-      $("sub").append(b, document.createTextNode(counts.unread === 1 ? " ti aspetta." : " ti aspettano."));
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
+
+    const sub = $("sub"); sub.textContent = "";
+    if (pool.length) {
+      const n = counts.unread;
+      const word = books ? (n === 1 ? "1 libro" : n + " libri") : (n === 1 ? "1 articolo" : n + " articoli");
+      sub.append(el("b", null, word), document.createTextNode(n === 1 ? " ti aspetta" : " ti aspettano"));
+      if (books && counts.reading) sub.append(document.createTextNode(", " + (counts.reading === 1 ? "1 è in lettura" : counts.reading + " sono in lettura")));
+      sub.append(document.createTextNode("."));
     } else {
-      $("sub").textContent = "Incolla un link per salvarlo.";
+      sub.textContent = books ? "Cerca un libro per titolo o autore." : "Incolla un link per salvarlo.";
     }
 
     // tags
-    const allTags = [...new Set(items.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "it"));
+    const allTags = [...new Set(pool.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "it"));
     if (tagFilter && !allTags.includes(tagFilter)) tagFilter = null;
     const tl = $("tagline"); tl.textContent = "";
     allTags.forEach(t => {
@@ -336,22 +423,31 @@ ul.list { list-style: none; margin: 0; padding: 0; }
       tl.append(c);
     });
 
-    let view = items.slice();
-    if (filter === "unread") view = view.filter(i => !i.read);
+    let view = pool.slice();
+    if (filter === "unread") view = books ? waiting : view.filter(i => !i.read);
+    if (filter === "reading") view = view.filter(i => i.reading && !i.read);
     if (filter === "read") view = view.filter(i => i.read);
     if (filter === "fav") view = view.filter(i => i.fav);
     if (tagFilter) view = view.filter(i => (i.tags || []).includes(tagFilter));
     if (query) {
       const q = query.toLowerCase();
-      view = view.filter(i => [i.title, i.note, i.url, ...(i.tags || [])].join(" ").toLowerCase().includes(q));
+      view = view.filter(i => [i.title, i.author, i.note, i.url, ...(i.tags || [])].join(" ").toLowerCase().includes(q));
     }
-    view.sort((a, b) => filter === "read" ? (b.readAt || 0) - (a.readAt || 0) : (b.added || 0) - (a.added || 0));
+    const when = (i) => filter === "read" ? (i.readAt || 0) : filter === "reading" ? (i.startedAt || 0) : (i.added || 0);
+    view.sort((a, b) => when(b) - when(a));
 
     const list = $("list"); list.textContent = "";
     if (!view.length) {
       const li = el("li", "empty");
-      const msgs = {
-        unread: items.length ? ["Hai letto tutto.", "Quando trovi qualcosa di interessante, incollalo qui sopra."] : ["Ancora niente qui.", "Incolla il link di un articolo che vuoi leggere più tardi."],
+      const msgs = books ? {
+        unread: pool.length ? ["Nessun libro in attesa.", "Cerca qui sopra il prossimo libro che vuoi leggere."] : ["Ancora nessun libro.", "Scrivi il titolo o l’autore di un libro che vuoi leggere."],
+        reading: ["Nessun libro in lettura.", "Quando inizi un libro, tocca «Inizio a leggerlo» e lo ritrovi qui."],
+        fav: ["Nessun preferito.", "Tocca la stella su un libro per ritrovarlo qui."],
+        read: ["Nessun libro letto.", "Quando finisci un libro, segnalo come letto e comparirà qui."],
+        all: ["Ancora nessun libro.", "Scrivi il titolo o l’autore di un libro che vuoi leggere."]
+      } : {
+        unread: pool.length ? ["Hai letto tutto.", "Quando trovi qualcosa di interessante, incollalo qui sopra."] : ["Ancora niente qui.", "Incolla il link di un articolo che vuoi leggere più tardi."],
+        reading: ["", ""],
         fav: ["Nessun preferito.", "Tocca la stella su un articolo per ritrovarlo qui."],
         read: ["Nessun articolo letto.", "Segna un articolo come letto e comparirà qui."],
         all: ["Ancora niente qui.", "Incolla il link di un articolo che vuoi leggere più tardi."]
@@ -363,7 +459,60 @@ ul.list { list-style: none; margin: 0; padding: 0; }
       return;
     }
 
-    view.forEach(i => list.append(renderItem(i)));
+    view.forEach(i => list.append(isBook(i) ? renderBook(i) : renderItem(i)));
+  }
+
+  function coverEl(i, size) {
+    if (Number.isInteger(i.coverId) && i.coverId > 0) {
+      const img = el("img", "cover");
+      img.alt = ""; img.loading = "lazy"; img.src = coverUrl(i.coverId, size);
+      img.onerror = () => img.replaceWith(placeholderCover(i.title));
+      return img;
+    }
+    return placeholderCover(i.title);
+  }
+  function placeholderCover(title) {
+    const d = el("div", "cover ph", (String(title || "?").trim()[0] || "?").toUpperCase());
+    d.setAttribute("aria-hidden", "true");
+    return d;
+  }
+
+  function renderBook(i) {
+    const li = el("li", "item book" + (i.read ? " read" : i.reading ? " reading" : ""));
+    const body = el("div");
+    const meta = el("div", "meta");
+    if (i.reading && !i.read) meta.append(el("span", "badge", "In lettura"));
+    if (i.author) meta.append(el("span", null, i.author));
+    if (i.year) meta.append(el("span", null, String(i.year)));
+    meta.append(el("span", null, i.read && i.readAt ? "finito " + fmtDate(i.readAt) : "aggiunto " + fmtDate(i.added)));
+    body.append(el("h2", "title", i.title), meta);
+    if (i.note) body.append(el("p", "note", i.note));
+    if (i.tags && i.tags.length) {
+      const t = el("div", "tags");
+      i.tags.forEach(tag => t.append(el("span", null, "#" + tag)));
+      body.append(t);
+    }
+    const actions = el("div", "actions");
+    const btn = (label, cls, fn) => { const b = el("button", "act" + (cls ? " " + cls : ""), label); b.type = "button"; b.onclick = fn; return b; };
+    const prev = { read: !!i.read, readAt: i.readAt || null, reading: !!i.reading, startedAt: i.startedAt || null };
+    const undo = () => store.patch(i.id, prev).catch(failed);
+    if (i.read) {
+      actions.append(btn("Da rileggere", "", () => store.patch(i.id, { read: false, readAt: null, reading: false }).catch(failed)));
+    } else if (i.reading) {
+      actions.append(btn("L’ho finito", "", () => { store.patch(i.id, { read: true, readAt: Date.now(), reading: false }).catch(failed); toast("Segnato come letto", undo); }));
+      actions.append(btn("Rimetti tra i da leggere", "", () => store.patch(i.id, { reading: false, startedAt: null }).catch(failed)));
+    } else {
+      actions.append(btn("Inizio a leggerlo", "", () => { store.patch(i.id, { reading: true, startedAt: Date.now() }).catch(failed); toast("Buona lettura", undo); }));
+      actions.append(btn("Già letto", "", () => { store.patch(i.id, { read: true, readAt: Date.now(), reading: false }).catch(failed); toast("Segnato come letto", undo); }));
+    }
+    const fav = btn(i.fav ? "★ Preferito" : "☆ Preferito", "fav", () => store.patch(i.id, { fav: !i.fav }).catch(failed));
+    fav.setAttribute("aria-pressed", String(!!i.fav));
+    actions.append(fav);
+    if (/^\/works\/OL\d+W$/.test(i.olKey || "")) actions.append(btn("Scheda", "", () => window.open("https://openlibrary.org" + i.olKey, "_blank", "noopener")));
+    actions.append(btn("Elimina", "del", () => { const copy = { ...i }; store.remove(i.id).catch(failed); toast("Libro eliminato", () => store.put(copy).catch(failed)); }));
+    body.append(actions);
+    li.append(coverEl(i, "M"), body);
+    return li;
   }
 
   function renderItem(i) {
@@ -462,10 +611,117 @@ ul.list { list-style: none; margin: 0; padding: 0; }
     } catch { failed(); $("saveBtn").disabled = false; }
   });
 
+  /* ---------- sections ---------- */
+  function setSection(sct) {
+    section = sct;
+    try { localStorage.setItem("readme:section", sct); } catch {}
+    const books = sct === "books";
+    document.querySelectorAll(".sections button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === sct)));
+    $("addForm").hidden = books;
+    $("bookForm").hidden = !books;
+    document.querySelector('.tab[data-f="reading"]').hidden = !books;
+    $("search").placeholder = books ? "Cerca tra i libri" : "Cerca tra gli articoli";
+    filter = "unread"; tagFilter = null;
+    render();
+  }
+  document.querySelectorAll(".sections button").forEach(b => b.onclick = () => setSection(b.dataset.s));
+
+  /* ---------- book form ---------- */
+  const bq = $("bq"), suggest = $("suggest");
+  let picked = null, sTimer = null, sCtl = null;
+  function hideSuggest() { suggest.hidden = true; suggest.textContent = ""; }
+  function hint(t) { suggest.textContent = ""; suggest.append(el("li", "hint", t)); suggest.hidden = false; }
+  function showSuggest(docs) {
+    suggest.textContent = "";
+    if (!docs.length) return hint("Non lo trovo: puoi salvarlo comunque, scrivendo tu l’autore.");
+    docs.forEach(d => {
+      const author = (d.author_name || []).slice(0, 2).join(", ");
+      const b = el("button");
+      b.type = "button";
+      const cov = Number.isInteger(d.cover_i) ? (() => { const im = el("img", "cover"); im.alt = ""; im.loading = "lazy"; im.src = coverUrl(d.cover_i, "S"); im.onerror = () => im.replaceWith(placeholderCover(d.title)); return im; })() : placeholderCover(d.title);
+      const txt = el("span");
+      txt.append(el("span", "s-t", d.title || "Senza titolo"), el("span", "s-a", [author, d.first_publish_year].filter(Boolean).join(" · ")));
+      b.append(cov, txt);
+      b.onclick = () => {
+        picked = {
+          title: String(d.title || "").slice(0, 300),
+          author: author.slice(0, 200),
+          year: Number.isInteger(d.first_publish_year) ? d.first_publish_year : null,
+          coverId: Number.isInteger(d.cover_i) ? d.cover_i : null,
+          olKey: /^\/works\/OL\d+W$/.test(d.key || "") ? d.key : null
+        };
+        bq.value = picked.title;
+        $("bAuthor").value = picked.author;
+        hideSuggest();
+        $("bNote").focus();
+      };
+      const li = el("li"); li.append(b); suggest.append(li);
+    });
+    suggest.hidden = false;
+  }
+  async function searchBooks(v) {
+    if (sCtl) sCtl.abort();
+    sCtl = new AbortController();
+    hint("Cerco…");
+    try {
+      const r = await fetch("https://openlibrary.org/search.json?limit=6&lang=it&fields=key,title,author_name,first_publish_year,cover_i&q=" + encodeURIComponent(v), { signal: sCtl.signal });
+      if (!r.ok) throw new Error("http");
+      const d = await r.json();
+      if (bq.value.trim() !== v || picked) { if (!picked && !bq.value.trim()) hideSuggest(); return; }
+      showSuggest(Array.isArray(d.docs) ? d.docs : []);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      hint(navigator.onLine === false ? "Sei offline: scrivi titolo e autore a mano." : "La ricerca non risponde: scrivi titolo e autore a mano.");
+    }
+  }
+  bq.addEventListener("input", () => {
+    picked = null;
+    const v = bq.value.trim();
+    $("bookSave").disabled = !v;
+    $("bookMore").hidden = !v;
+    clearTimeout(sTimer);
+    if (v.length < 3) { if (sCtl) sCtl.abort(); hideSuggest(); return; }
+    sTimer = setTimeout(() => searchBooks(v), 400);
+  });
+  bq.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hideSuggest();
+    if (e.key === "ArrowDown") { const f = suggest.querySelector("button"); if (f) { e.preventDefault(); f.focus(); } }
+  });
+  suggest.addEventListener("keydown", (e) => {
+    const bs = [...suggest.querySelectorAll("button")], k = bs.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && k < bs.length - 1) { e.preventDefault(); bs[k + 1].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (k > 0 ? bs[k - 1] : bq).focus(); }
+    if (e.key === "Escape") { hideSuggest(); bq.focus(); }
+  });
+  $("bookForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = bq.value.trim();
+    if (!title) return;
+    const author = $("bAuthor").value.trim();
+    const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
+    if (items.some(i => isBook(i) && same(i.title, title) && same(i.author, author))) { toast("Questo libro è già nella lista."); return; }
+    const p = picked && picked.title === title ? picked : null;
+    const item = {
+      id: uid(), kind: "book", title, author,
+      year: p ? p.year : null, coverId: p ? p.coverId : null, olKey: p ? p.olKey : null,
+      note: $("bNote").value.trim(), tags: parseTags($("bTags").value),
+      read: false, readAt: null, reading: false, startedAt: null, fav: false,
+      added: Date.now()
+    };
+    $("bookSave").disabled = true;
+    try {
+      await store.put(item);
+      clearTimeout(sTimer); if (sCtl) sCtl.abort();
+      $("bookForm").reset(); picked = null; hideSuggest();
+      $("bookMore").hidden = true;
+      if (filter !== "unread" && filter !== "all") setFilter("unread");
+      toast("Libro salvato");
+    } catch { failed(); $("bookSave").disabled = false; }
+  });
+
   /* ---------- filters ---------- */
   function setFilter(f) {
     filter = f;
-    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
     render();
   }
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => setFilter(b.dataset.f));
@@ -474,7 +730,7 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 
   /* ---------- backup ---------- */
   $("exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "readme", version: 1, exported: new Date().toISOString(), items }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "readme", version: 2, exported: new Date().toISOString(), items }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "readme-backup-" + new Date().toISOString().slice(0, 10) + ".json";
@@ -487,20 +743,36 @@ ul.list { list-style: none; margin: 0; padding: 0; }
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      const incoming = (Array.isArray(data) ? data : data.items || []).filter(i => i && typeof i.url === "string" && normalizeUrl(i.url));
-      const known = new Set(readLS().map(i => i.url));
-      const fresh = incoming.filter(i => !known.has(i.url)).map(i => ({
+      const incoming = (Array.isArray(data) ? data : data.items || []).filter(i => i && (i.kind === "book" ? typeof i.title === "string" && i.title.trim() : typeof i.url === "string" && normalizeUrl(i.url)));
+      const current = readLS();
+      const knownUrls = new Set(current.filter(i => !isBook(i)).map(i => i.url));
+      const knownBooks = new Set(current.filter(isBook).map(i => (i.title + "|" + (i.author || "")).toLowerCase()));
+      const common = (i) => ({
         id: typeof i.id === "string" ? i.id : uid(),
-        url: normalizeUrl(i.url),
-        title: String(i.title || titleFromUrl(i.url)).slice(0, 500),
         note: String(i.note || "").slice(0, 5000),
         tags: Array.isArray(i.tags) ? i.tags.map(String).slice(0, 8) : [],
-        read: !!i.read, readAt: i.readAt || null, fav: !!i.fav,
+        read: !!i.read, readAt: Number(i.readAt) || null, fav: !!i.fav,
         added: Number(i.added) || Date.now()
-      }));
+      });
+      const fresh = incoming.filter(i => i.kind === "book"
+          ? !knownBooks.has((i.title + "|" + (i.author || "")).toLowerCase())
+          : !knownUrls.has(normalizeUrl(i.url)))
+        .map(i => i.kind === "book" ? {
+          ...common(i), kind: "book",
+          title: String(i.title).trim().slice(0, 300),
+          author: String(i.author || "").slice(0, 200),
+          year: Number.isInteger(i.year) ? i.year : null,
+          coverId: Number.isInteger(i.coverId) && i.coverId > 0 ? i.coverId : null,
+          olKey: /^\/works\/OL\d+W$/.test(i.olKey || "") ? i.olKey : null,
+          reading: !!i.reading && !i.read, startedAt: Number(i.startedAt) || null
+        } : {
+          ...common(i),
+          url: normalizeUrl(i.url),
+          title: String(i.title || titleFromUrl(i.url)).slice(0, 500)
+        });
       const arr = readLS().concat(fresh);
       if (writeLS(arr)) { items = arr; render(); }
-      toast(fresh.length ? (fresh.length === 1 ? "Importato 1 articolo" : "Importati " + fresh.length + " articoli") : "Nessun articolo nuovo nel backup");
+      toast(fresh.length ? (fresh.length === 1 ? "Importato 1 elemento" : "Importati " + fresh.length + " elementi") : "Niente di nuovo nel backup");
     } catch { toast("Questo file non è un backup di Readme."); }
   };
 
@@ -510,6 +782,7 @@ ul.list { list-style: none; margin: 0; padding: 0; }
     const blob = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ");
     const m = blob.match(/https?:\/\/\S+/i);
     if (!m) return;
+    if (section !== "articles") setSection("articles");
     urlIn.value = m[0];
     if (q.get("title") && !/^https?:/i.test(q.get("title"))) $("title").value = q.get("title");
     urlIn.dispatchEvent(new Event("input"));
@@ -522,7 +795,7 @@ ul.list { list-style: none; margin: 0; padding: 0; }
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  render();
+  setSection(section);
 })();
 </script>
 </body>

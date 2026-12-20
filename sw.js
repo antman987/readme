@@ -1,5 +1,5 @@
 // Readme: keeps the app working offline.
-const CACHE = "readme-v1";
+const CACHE = "readme-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png"];
 
 self.addEventListener("install", (e) => {
